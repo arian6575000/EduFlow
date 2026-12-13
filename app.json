@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "EduFlow",
+    "slug": "eduflow",
+    "scheme": "eduflow",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F1ECFD"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.eduflow.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pick student photos and your institute logo.",
+        "NSCameraUsageDescription": "Take student photos."
+      }
+    },
+    "android": {
+      "package": "com.eduflow.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6B4EE6",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock EduFlow with Face ID"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick student photos and your institute logo.",
+          "cameraPermission": "Take student photos."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

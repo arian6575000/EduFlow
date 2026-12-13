@@ -1,0 +1,16 @@
+export { initRepo, getDb } from './core';
+export { SettingsRepo } from './settings';
+export { AcademicsRepo } from './academics';
+export { StudentsRepo } from './students';
+export type { StudentInput, EnrollInput } from './students';
+export { FeesRepo } from './fees';
+export { AttendanceRepo } from './attendance';
+export { ExamsRepo } from './exams';
+export { StaffRepo } from './staff';
+export { FinanceRepo } from './finance';
+export { ExtrasRepo } from './extras';
+export { loadDashboard } from './dashboard';
+export type { DashboardData } from './dashboard';
+export { exportAll, importAll, validateBackup } from './backup';
+export type { PhotoIO } from './backup';
+export * from './types';

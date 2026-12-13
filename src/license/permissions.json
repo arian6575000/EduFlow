@@ -1,0 +1,117 @@
+{
+  "project": {
+    "name": "EduFlow",
+    "code": "eduflow",
+    "platform": "android_apk",
+    "icon": "school",
+    "description": "Education management: students, attendance, fees, exams, staff and reports for schools, academies, coaching, tuition, computer and language institutes (offline, Android).",
+    "current_version": "1.0.0",
+    "min_supported_version": "1.0.0"
+  },
+  "permission_schema": [
+    {
+      "module": "fees",
+      "label": "Fee Management",
+      "icon": "wallet",
+      "description": "Collecting fees, receipts, plans and discounts.",
+      "features": [
+        {
+          "key": "fees.collect",
+          "label": "Collect fees & receipts",
+          "description": "Fee collection, dues, receipts, void receipt",
+          "default": true
+        },
+        {
+          "key": "fees.plans",
+          "label": "Fee plans, installments & discounts",
+          "description": "Create fee plans, generate monthly fees, discounts and scholarships",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "exams",
+      "label": "Examinations",
+      "icon": "ribbon",
+      "description": "Exams, marks and report cards.",
+      "features": [
+        {
+          "key": "exams.results",
+          "label": "Marks, results & report cards",
+          "description": "Marks entry, grading, result sheets and report cards",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "staff",
+      "label": "Staff",
+      "icon": "id-card",
+      "description": "Staff and payroll.",
+      "features": [
+        {
+          "key": "staff.payroll",
+          "label": "Staff & salary records",
+          "description": "Staff profiles, attendance and salary records",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "finance",
+      "label": "Finance",
+      "icon": "stats-chart",
+      "description": "Income, expenses and summaries.",
+      "features": [
+        {
+          "key": "finance.reports",
+          "label": "Income, expenses & reports",
+          "description": "Income / expense books, financial summary and reports",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "extras",
+      "label": "Additional modules",
+      "icon": "apps",
+      "description": "Homework, events, certificates, promotion.",
+      "features": [
+        {
+          "key": "extras.manage",
+          "label": "Homework, events, certificates & promotion",
+          "description": "Homework, announcements, events, certificates and student promotion",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "print",
+      "label": "Printing & Sharing",
+      "icon": "printer",
+      "description": "PDF export.",
+      "features": [
+        {
+          "key": "print.documents",
+          "label": "PDF receipts, report cards & reports",
+          "description": "Receipt, report card, certificate, ID card and report PDF export / print",
+          "default": true
+        }
+      ]
+    },
+    {
+      "module": "backup",
+      "label": "Backup",
+      "icon": "cloud",
+      "description": "Backup and restore.",
+      "features": [
+        {
+          "key": "backup.export",
+          "label": "Backup & Restore",
+          "description": "Export and import backup files (password protected)",
+          "default": true
+        }
+      ]
+    }
+  ]
+}
