@@ -2,7 +2,7 @@
 // PROJECT_CODE: same code as in the License Generator "Projects" list.
 // PUBLIC_KEY_HEX: the Ed25519 PUBLIC key (64 hex chars) of the "eduflow" project. Never put a private key here.
 export const PROJECT_CODE = "eduflow";
-export const PUBLIC_KEY_HEX = "32b2ef4a2063c514b88907bfef6bd51f211c7696fa7ab55c948b575433ea9f59";
+export const PUBLIC_KEY_HEX = "66a638087a7f68529df3ce2e4679363ecc84740b0ebfc364013dca9e96196e32";
 // =======================================
 // DEVICE_PREFIX: app name at the start of the Device ID ("EduFlow-87A9-F285-E2DF"); unique per app so licenses never cross apps.
 export const DEVICE_PREFIX = "EduFlow";
