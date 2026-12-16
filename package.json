@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/vector-icons": "^15.1.1",
     "expo": "~58.0.14",
     "expo-application": "~58.1.2",
@@ -47,7 +48,7 @@
     "start": "expo start",
     "android": "expo start --android",
     "typecheck": "tsc --noEmit",
-    "test": "tsx tests/license.test.ts && tsx tests/permissions.test.ts && tsx tests/trial.test.ts && tsx tests/hub.test.ts && tsx tests/config.test.ts && tsx tests/db.test.ts && tsx tests/fees.test.ts && tsx tests/exams.test.ts && tsx tests/backup.test.ts && tsx tests/docs.test.ts",
+    "test": "tsx tests/license.test.ts && tsx tests/permissions.test.ts && tsx tests/trial.test.ts && tsx tests/hub.test.ts && tsx tests/config.test.ts && tsx tests/db.test.ts && tsx tests/fees.test.ts && tsx tests/exams.test.ts && tsx tests/backup.test.ts && tsx tests/docs.test.ts && tsx tests/theme.test.ts",
     "license:project": "node tools/make-project.mjs"
   },
   "private": true
