@@ -1,13 +1,19 @@
 // Themed date + time pickers (replace the native Android / iOS dialogs so they match the app).
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text as RNText, TextProps, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { C, GRAD, shadowSm } from '../lib/theme';
+import { C, fontFamily, GRAD, shadowSm } from '../lib/theme';
 import { daysInMonth, monthName, parseYmd, todayStr, ymd } from '../lib/dates';
 import { Pressy } from './motion';
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/** Text that always uses the app font (bold when fontWeight >= 700). */
+function Text({ style, ...p }: TextProps) {
+  const flat: any = Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean)) : style || {};
+  const w = Number(flat.fontWeight) || 400;
+  return <RNText {...p} style={[{ fontFamily: w >= 700 ? fontFamily.bold : w >= 500 ? fontFamily.semibold : fontFamily.regular }, style, { fontWeight: undefined }]} />;
+}
 
 export function CalendarPicker({ value, onPick }: { value: string; onPick: (v: string) => void }) {
   const init = value ? parseYmd(value) : new Date();
