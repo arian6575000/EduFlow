@@ -24,7 +24,7 @@ export default function Finance() {
     <ListItem last={last} onPress={() => router.push(route as any)} left={<Avatar icon={icon as any} tone={tone} size={40} />} title={title} sub={sub} trail={<Muted>›</Muted>} />
   );
   return (
-    <Screen title="Finance" subtitle={fmtMonth(ym)} onRefresh={reloadAll}>
+    <Screen tab title="Finance" subtitle={fmtMonth(ym)} onRefresh={reloadAll}>
       {hasFees && fees ? (
         <>
           <Hero label="Collected this month" value={money(fees.collected)} hint={fees.billed > 0 ? `${p}% of ${money(fees.billed)} billed` : 'No fees billed this month yet'} />
