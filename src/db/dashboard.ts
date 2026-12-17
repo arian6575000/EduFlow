@@ -2,7 +2,7 @@ import { all, one } from './core';
 import { AttendanceRepo } from './attendance';
 import { FeesRepo } from './fees';
 import { SettingsRepo } from './settings';
-import { weekdayOf } from '../lib/dates';
+import { addDays, addMonthsYm, weekdayOf } from '../lib/dates';
 
 export interface DashboardData {
   studentsActive: number; admissionsMonth: number; unitsActive: number; staffCount: number;
@@ -14,6 +14,11 @@ export interface DashboardData {
   todaysClasses: { id: number; start_time: string; end_time: string; unit_label: string; subject_name: string | null; staff_name: string | null; room: string }[];
   topDues: { student_id: number; name: string; due: number; overdue: number }[];
   recent: { id: number; ts: number; kind: string; text: string }[];
+  /** attendance percent for each of the last 7 days (oldest first, 0 when nothing was marked) and for the 7 days before */
+  weekAtt: number[]; weekPct: number | null; prevWeekPct: number | null;
+  /** fees collected in each of the last 6 months (oldest first) */
+  feeTrend: number[];
+  studentPeek: { id: number; name: string }[];
 }
 
 /** Everything the dashboard needs, in a handful of cheap queries. Widgets that are switched off still get data (it is tiny) so toggling is instant. */
@@ -34,5 +39,13 @@ export async function loadDashboard(today: string): Promise<DashboardData> {
       FROM timetable t JOIN units u ON u.id = t.unit_id AND u.active = 1 LEFT JOIN units pu ON pu.id = u.parent_id LEFT JOIN subjects s ON s.id = t.subject_id LEFT JOIN staff st ON st.id = t.staff_id WHERE t.weekday = ? ORDER BY t.start_time`, [weekdayOf(today)]);
   const topDues = (await FeesRepo.dues({ today })).slice(0, 5).map((d) => ({ student_id: d.student_id, name: d.name, due: d.due, overdue: d.overdue }));
   const recent = await SettingsRepo.recentActivity(6);
-  return { studentsActive, admissionsMonth, unitsActive: unitsTotal, staffCount, att: { ...day, unitsMarked, unitsTotal }, fees, expensesMonth, upcomingExams, upcomingEvents, todaysClasses, topDues, recent };
+  const pctOf = (r: { p: number; n: number }[]) => { const n = r.reduce((a, x) => a + x.n, 0); return n ? Math.round((r.reduce((a, x) => a + x.p, 0) / n) * 100) : null; };
+  const from7 = addDays(-6, today), fromPrev = addDays(-13, today), toPrev = addDays(-7, today);
+  const days = await all<{ date: string; p: number; n: number }>("SELECT date, SUM(CASE WHEN status IN ('P','L') THEN 1 ELSE 0 END) AS p, COUNT(*) AS n FROM attendance WHERE date >= ? AND date <= ? GROUP BY date", [from7, today]);
+  const weekAtt = Array.from({ length: 7 }, (_, i) => { const d = days.find((x) => x.date === addDays(i - 6, today)); return d && d.n ? Math.round((d.p / d.n) * 100) : 0; });
+  const prev = await all<{ p: number; n: number }>("SELECT SUM(CASE WHEN status IN ('P','L') THEN 1 ELSE 0 END) AS p, COUNT(*) AS n FROM attendance WHERE date >= ? AND date <= ?", [fromPrev, toPrev]);
+  const feeTrend: number[] = [];
+  for (let i = 5; i >= 0; i--) { const m = addMonthsYm(ym, -i); feeTrend.push((await one<{ s: number }>('SELECT COALESCE(SUM(amount),0) AS s FROM payments WHERE date >= ? AND date <= ?', [m + '-01', m + '-31']))?.s || 0); }
+  const studentPeek = await all<{ id: number; name: string }>("SELECT id, name FROM students WHERE status = 'active' ORDER BY created_at DESC LIMIT 4");
+  return { studentsActive, admissionsMonth, unitsActive: unitsTotal, staffCount, att: { ...day, unitsMarked, unitsTotal }, fees, expensesMonth, upcomingExams, upcomingEvents, todaysClasses, topDues, recent, weekAtt, weekPct: pctOf(days), prevWeekPct: pctOf(prev), feeTrend, studentPeek };
 }

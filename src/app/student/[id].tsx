@@ -10,13 +10,14 @@ import { idCardHtml } from '../../lib/docs';
 import { sharePdf } from '../../lib/print';
 import { photoIO } from '../../lib/photos';
 import { useCan } from '../../license/LicenseGate';
-import { Badge, Button, Card, IconButton, KV, Loading, Muted, Row, Screen, SectionLabel, Segmented, T } from '../../ui/kit';
+import { Badge, Button, Card, IconButton, KV, Loading, Muted, Pressy, Row, Screen, SectionLabel, Segmented, T, icon } from '../../ui/kit';
+import { Ionicons } from '@expo/vector-icons';
 import { PhotoAvatar } from '../../ui/PhotoAvatar';
 import FeesTab from '../../screens/student/FeesTab';
 import AttendanceTab from '../../screens/student/AttendanceTab';
 import ResultsTab from '../../screens/student/ResultsTab';
 import HistoryTab from '../../screens/student/HistoryTab';
-import { C } from '../../lib/theme';
+import { C, shadow, shadowStrong, TONES, Tone } from '../../lib/theme';
 
 type Tab = 'info' | 'fees' | 'att' | 'results' | 'history';
 export default function StudentProfile() {
@@ -51,20 +52,20 @@ export default function StudentProfile() {
 
   return (
     <Screen title={s.name} subtitle={s.reg_no} back right={<IconButton icon="create-outline" onPress={() => router.push(`/student/form?id=${sid}` as any)} />}>
-      <Card>
-        <Row gap={14}>
-          <PhotoAvatar photo={s.photo} name={s.name} size={64} />
-          <View style={{ flex: 1, gap: 4 }}>
-            <Badge status={s.status} label={s.status.replace('_', ' ')} />
-            <Muted numberOfLines={2}>{unitLabel || 'Not enrolled'}</Muted>
-            {config.modules.fees && (balance ?? 0) > 0 ? <T bold size={13.5} color={C.danger}>Due {money(balance ?? 0)}</T> : null}
-          </View>
+      <View style={{ alignItems: 'center', paddingTop: 4, paddingBottom: 16 }}>
+        <View style={{ borderRadius: 34, padding: 4, backgroundColor: '#fff', ...shadowStrong }}><PhotoAvatar photo={s.photo} name={s.name} size={92} tone="lavender" /></View>
+        <T bold size={23} style={{ marginTop: 12, letterSpacing: -0.5 }} center>{s.name}</T>
+        <Muted center>{s.reg_no}{unitLabel ? ` · ${unitLabel}` : ' · Not enrolled'}</Muted>
+        <Row gap={8} style={{ marginTop: 10 }}>
+          <Badge status={s.status} label={s.status.replace('_', ' ')} />
+          {config.modules.fees ? ((balance ?? 0) > 0 ? <Badge status="overdue" label={`Due ${money(balance ?? 0)}`} /> : <Badge status="paid" label="Fees clear" />) : null}
         </Row>
-        <Row style={{ marginTop: 14 }}>
-          {s.guardian_phone || s.phone ? <Button block small variant="soft" icon="call" label="Call" onPress={() => Linking.openURL(`tel:${s.guardian_phone || s.phone}`)} /> : null}
-          {s.guardian_phone || s.phone ? <Button block small variant="soft" icon="logo-whatsapp" label="WhatsApp" onPress={() => Linking.openURL(`https://wa.me/${waNumber(s.guardian_phone || s.phone)}`)} /> : null}
-        </Row>
-      </Card>
+      </View>
+      <Row style={{ marginBottom: 14 }}>
+        {s.guardian_phone || s.phone ? <ActionPill icon="call-outline" label="Call" tone="sky" onPress={() => Linking.openURL(`tel:${s.guardian_phone || s.phone}`)} /> : null}
+        {s.guardian_phone || s.phone ? <ActionPill icon="logo-whatsapp" label="WhatsApp" tone="mint" onPress={() => Linking.openURL(`https://wa.me/${waNumber(s.guardian_phone || s.phone)}`)} /> : null}
+        {config.modules.fees && can('fees.collect') && (balance ?? 0) > 0 ? <ActionPill icon="cash-outline" label="Collect" tone="lavender" onPress={() => router.push(`/fees/collect?studentId=${sid}` as any)} /> : null}
+      </Row>
 
       <Segmented value={tab} onChange={setTab} items={tabs} />
 
@@ -100,5 +101,15 @@ export default function StudentProfile() {
       {tab === 'results' ? <ResultsTab studentId={sid} /> : null}
       {tab === 'history' ? <HistoryTab studentId={sid} active={s.status === 'active'} onChanged={refresh} /> : null}
     </Screen>
+  );
+}
+
+function ActionPill({ icon: ic, label, tone, onPress }: { icon: string; label: string; tone: Tone; onPress: () => void }) {
+  const tn = TONES[tone];
+  return (
+    <Pressy onPress={onPress} scale={0.95} style={[{ flex: 1, backgroundColor: '#fff', borderRadius: 20, paddingVertical: 12, alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#F1EDFB' }, shadow]}>
+      <View style={{ width: 38, height: 38, borderRadius: 13, backgroundColor: tn.bg, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={icon(ic)} size={20} color={tn.fg} /></View>
+      <T size={12.5} bold>{label}</T>
+    </Pressy>
   );
 }

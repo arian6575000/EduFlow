@@ -5,7 +5,7 @@ import { AcademicsRepo, StaffRepo } from '../../db';
 import type { TimetableView } from '../../db/types';
 import { useAction, useLoad } from '../../lib/hooks';
 import { WEEKDAYS } from '../../lib/dates';
-import { Button, Card, Chips, Empty, FAB, Field, ListItem, Muted, Option, Row, Screen, SelectField, Sheet, T } from '../../ui/kit';
+import { Button, Card, Chips, Empty, FAB, Field, ListItem, Muted, Option, Row, Screen, SelectField, Sheet, T, TimeField } from '../../ui/kit';
 import { C } from '../../lib/theme';
 
 export default function Timetable() {
@@ -44,7 +44,7 @@ export default function Timetable() {
         <SelectField label="Subject" value={subject} options={subjOpts} onChange={setSubject} />
         <SelectField label={terms.teacher} value={teacher} options={staffOpts} onChange={setTeacher} />
         <Chips value={wd} onChange={setWd} items={[0, 1, 2, 3, 4, 5, 6].map((d) => [String(d), WEEKDAYS[d].slice(0, 3)] as [string, string])} />
-        <Row gap={10}><View style={{ flex: 1 }}><Field label="Start (HH:MM)" value={st} onChangeText={setSt} placeholder="09:00" keyboardType="numbers-and-punctuation" /></View><View style={{ flex: 1 }}><Field label="End (HH:MM)" value={en} onChangeText={setEn} placeholder="10:00" keyboardType="numbers-and-punctuation" /></View></Row>
+        <Row gap={10}><TimeField label="Start" value={st} onChange={setSt} required /><TimeField label="End" value={en} onChange={setEn} clearable /></Row>
         <Field label="Room" value={room} onChangeText={setRoom} />
         <Row>{edit?.id ? <Button block variant="danger" label="Delete" onPress={async () => { if (await confirm('Delete this slot?', { danger: true, okLabel: 'Delete' })) await act(async () => { await AcademicsRepo.deleteSlot(edit.id!); setEdit(null); await reload(); }); }} /> : null}<Button block label="Save" loading={busy} onPress={save} /></Row>
       </Sheet>
