@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, PressableProps, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, PressableProps, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Defs, LinearGradient as SvgGrad, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { C } from '../lib/theme';
+import { splitPressyStyle } from '../lib/pressyStyle';
 
 export const tap = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {}); };
 
@@ -10,9 +11,10 @@ export const tap = () => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light
 export function Pressy({ children, style, scale = 0.97, haptic = true, onPress, ...rest }: PressableProps & { style?: StyleProp<ViewStyle>; scale?: number; haptic?: boolean; children?: React.ReactNode }) {
   const v = useRef(new Animated.Value(1)).current;
   const to = (x: number) => Animated.spring(v, { toValue: x, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  const { outer, inner } = splitPressyStyle((StyleSheet.flatten(style) || {}) as Record<string, any>);
   return (
-    <Pressable {...rest} onPressIn={() => to(scale)} onPressOut={() => to(1)} onPress={(e) => { if (haptic) tap(); onPress?.(e); }}>
-      <Animated.View style={[style, { transform: [{ scale: v }] }]}>{children}</Animated.View>
+    <Pressable {...rest} style={outer} onPressIn={() => to(scale)} onPressOut={() => to(1)} onPress={(e) => { if (haptic) tap(); onPress?.(e); }}>
+      <Animated.View style={[inner, { flexGrow: 1, transform: [{ scale: v }] }]}>{children}</Animated.View>
     </Pressable>
   );
 }

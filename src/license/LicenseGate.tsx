@@ -1,8 +1,9 @@
 // Wrap the app: children render only with a valid license. useLicense() gives plan / features / days left.
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Share, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, AppState, Pressable, Share, View } from 'react-native';
+import { router } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../ctx/AppContext';
 import { Button, Card, Credit, Field, Muted, Screen, T } from '../ui/kit';
 import { C } from '../lib/theme';
@@ -76,11 +77,10 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
 
   if (state === 'ok' && info) {
     const warn = isTrial || (info.daysLeft !== null && info.daysLeft <= 3);
-    const bannerKey = isTrial ? 'trialBanner' : 'licExpiring';
     return (
       <Ctx.Provider value={info}>
-        {warn ? <View style={{ backgroundColor: '#FFF3D6', paddingTop: insets.top + 8, paddingBottom: 8, paddingHorizontal: 12 }}><T size={13} center color="#8A5300">{t(bannerKey).replace('{n}', String(info.daysLeft))}</T></View> : null}
         {children}
+        {warn ? <DemoPill top={insets.top} text={isTrial ? `Demo · ${info.daysLeft ?? 0} day${info.daysLeft === 1 ? '' : 's'} left` : `License ends in ${info.daysLeft ?? 0}d`} /> : null}
       </Ctx.Provider>
     );
   }
@@ -115,5 +115,18 @@ export default function LicenseGate({ children }: { children: ReactNode }) {
       ) : null}
       <Credit />
     </Screen>
+  );
+}
+
+/** Small floating notice that stays on top of every screen for demo users (replaces the old full-width banner that pushed content down). */
+function DemoPill({ text, top }: { text: string; top: number }) {
+  return (
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: Math.max(top - 2, 4), left: 0, right: 0, alignItems: 'center', zIndex: 50 }}>
+      <Pressable onPress={() => router.push('/settings')} accessibilityRole="button" accessibilityLabel={`${text}. Open settings to activate a licence`} hitSlop={8}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 26, paddingHorizontal: 11, borderRadius: 13, backgroundColor: '#FFF3D6', borderWidth: 1, borderColor: '#F1D08A', shadowColor: '#8A5300', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 }}>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#E8890C' }} />
+        <T size={11.5} bold color="#7A4700" numberOfLines={1}>{text}</T>
+      </Pressable>
+    </View>
   );
 }
