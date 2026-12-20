@@ -20,7 +20,7 @@ export default function Home() {
   const list = widgets.filter((w) => w === 'todaysClasses' || w === 'upcoming' || w === 'recent');
   const empty = !!d && d.studentsActive === 0;
   return (
-    <Screen tab title={`${greeting()}\n${config.name || 'Your institute'}`} subtitle={session ? `${config.terms.session} ${session.name}` : undefined}
+    <Screen tab title={config.name || 'Your institute'} subtitle={`${greeting()}${session ? ` \u00b7 ${session.name}` : ''}`}
       right={config.modules.announcements ? <IconButton icon="notifications-outline" onPress={() => router.push('/announcements')} /> : undefined}
       onRefresh={async () => { await reload(); }} padBottom={TAB_SPACE + 24}>
       {!d ? (

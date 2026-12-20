@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useApp } from '../ctx/AppContext';
 import { ExtrasRepo, StudentsRepo } from '../db';
@@ -9,6 +10,7 @@ import { certificateHtml } from '../lib/docs';
 import { printDoc, sharePdf } from '../lib/print';
 import { Avatar, Button, Card, Chips, DateField, Empty, FAB, Field, ListItem, Option, Row, Screen, SelectField, Sheet } from '../ui/kit';
 import { Locked } from '../ui/Locked';
+import { CertificatePreview } from '../ui/CertificatePreview';
 
 export default function Certificates() {
   const { studentId } = useLocalSearchParams<{ studentId?: string }>();
@@ -42,11 +44,12 @@ export default function Certificates() {
         <Field label="Certificate type" value={kind} onChangeText={setKind} />
         <Field label="Statement (optional)" value={title} onChangeText={setTitle} multiline placeholder="e.g. has successfully completed the course of MS Office" />
         <DateField label="Issue date" value={date} onChange={setDate} /><Field label="Note" value={note} onChangeText={setNote} />
+        {sid ? (() => { const st = (students || []).find((x) => String(x.id) === sid); return st ? <View style={{ marginBottom: 14 }}><CertificatePreview org={config.name} kind={kind} name={st.name} regNo={st.reg_no} unitLabel={st.unit_labels} statement={title} date={date} /></View> : null; })() : null}
         <Button label={can('print.documents') ? 'Issue & share PDF' : 'Issue'} icon="medal" loading={busy} onPress={issue} />
       </Sheet>
       <Sheet visible={!!view} onClose={() => setView(null)} title={view?.serial}>
         {view ? <>
-          <Field label="Student" value={view.student_name} editable={false} /><Field label="Type" value={view.kind} editable={false} />
+          <View style={{ marginBottom: 14 }}><CertificatePreview org={config.name} kind={view.kind} name={view.student_name} regNo={view.reg_no} statement={view.title} date={view.issue_date} serial={view.serial} /></View>
           <Row>{can('print.documents') ? <Button block icon="share-outline" label="Share PDF" onPress={() => act(async () => sharePdf(await html(view), `${view.serial}.pdf`))} /> : null}{can('print.documents') ? <Button block variant="soft" icon="print" label="Print" onPress={() => act(async () => printDoc(await html(view)))} /> : null}</Row>
           <Button style={{ marginTop: 10 }} variant="danger" label="Delete record" onPress={async () => { if (await confirm('Delete this certificate record?', { danger: true, okLabel: 'Delete' })) await act(async () => { await ExtrasRepo.deleteCertificate(view.id); setView(null); await reload(); }); }} />
         </> : null}

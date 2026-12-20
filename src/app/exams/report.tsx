@@ -7,7 +7,9 @@ import { useAction, useLoad } from '../../lib/hooks';
 import { reportCardHtml, ReportCardData } from '../../lib/docs';
 import { printDoc, sharePdf } from '../../lib/print';
 import { fmtDate } from '../../lib/dates';
-import { Badge, Button, Card, KV, Loading, Row, Screen, SectionLabel, T, Muted } from '../../ui/kit';
+import { Button, Card, HeroCard, Loading, ProgressBar, Row, Screen, SectionHeader, T } from '../../ui/kit';
+import { Ring } from '../../ui/motion';
+import { View } from 'react-native';
 import { Locked } from '../../ui/Locked';
 import { C } from '../../lib/theme';
 
@@ -30,23 +32,43 @@ export default function ReportCard() {
   if (!can('exams.results')) return <Screen title="Report card" back><Locked what="Report cards" /></Screen>;
   if (!d) return <Screen title="Report card" back><Loading /></Screen>;
   const c = d.card; const html = () => reportCardHtml(config, c);
+  const subjectPct = (x: { obtained: number | null; max: number; absent: boolean }) => (x.absent || x.obtained === null ? 0 : Math.round((x.obtained / x.max) * 100));
+  const tone = !c.complete ? C.warning : c.passed ? C.success : C.danger;
   return (
     <Screen title="Report card" subtitle={c.examName} back>
-      <Card>
-        <T bold size={18}>{c.studentName}</T><Muted>{c.regNo} · {c.unitLabel}</Muted>
-        <Row style={{ marginTop: 12, justifyContent: 'space-between' }}>
-          <T bold size={30} color={c.complete ? (c.passed ? C.success : C.danger) : C.warning}>{c.percent}%</T>
-          <View2 c={c} />
+      <HeroCard>
+        <Row gap={16}>
+          <Ring value={c.percent} size={98} stroke={10} color="#FFFFFF" track="rgba(255,255,255,0.25)"><T v="title" color="#fff">{Math.round(c.percent)}%</T></Ring>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="heading" color="#fff" numberOfLines={2}>{c.studentName}</T>
+            <T v="caption" color="rgba(255,255,255,0.82)" numberOfLines={2}>{c.regNo} · {c.unitLabel}</T>
+            <Row gap={6} wrap style={{ marginTop: 8 }}>
+              <View style={{ backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 }}><T v="caption" color="#fff">Grade {c.grade}</T></View>
+              <View style={{ backgroundColor: c.complete ? (c.passed ? 'rgba(125,227,181,0.3)' : 'rgba(255,160,190,0.35)') : 'rgba(255,200,120,0.35)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 }}><T v="caption" color="#fff">{c.complete ? (c.passed ? 'PASS' : 'FAIL') : 'Incomplete'}</T></View>
+            </Row>
+          </View>
         </Row>
-      </Card>
-      <SectionLabel>Subjects</SectionLabel>
-      <Card>{c.subjects.map((s) => <KV key={s.name} k={`${s.name} (${s.max})`} v={s.absent ? 'Absent' : s.obtained === null ? '—' : String(s.obtained)} vColor={s.passed === false ? C.danger : undefined} />)}
-        <KV k="Total" v={`${c.total} / ${c.maxTotal}`} />{c.position ? <KV k="Position" v={`${c.position} of ${c.classSize}`} /> : null}{c.attendancePercent !== null ? <KV k="Attendance" v={`${c.attendancePercent}%`} /> : null}
+        <Row gap={10} style={{ marginTop: 16 }}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 14, padding: 10 }}><T v="bodyStrong" color="#fff">{c.total}/{c.maxTotal}</T><T v="caption" color="rgba(255,255,255,0.82)">Total marks</T></View>
+          <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 14, padding: 10 }}><T v="bodyStrong" color="#fff">{c.position ? `${c.position} of ${c.classSize}` : '—'}</T><T v="caption" color="rgba(255,255,255,0.82)">Position</T></View>
+          {c.attendancePercent !== null ? <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.16)', borderRadius: 14, padding: 10 }}><T v="bodyStrong" color="#fff">{c.attendancePercent}%</T><T v="caption" color="rgba(255,255,255,0.82)">Attendance</T></View> : null}
+        </Row>
+      </HeroCard>
+      <SectionHeader title="Subject-wise result" />
+      <Card>
+        {c.subjects.map((s, i) => (
+          <View key={s.name} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.line }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T v="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{s.name}</T>
+              <T v="bodyStrong" color={s.passed === false ? C.danger : C.ink}>{s.absent ? 'Absent' : s.obtained === null ? '—' : `${s.obtained}`}<T v="caption" color={C.faint}> / {s.max}</T></T>
+            </Row>
+            <View style={{ marginTop: 6 }}><ProgressBar value={subjectPct(s)} color={s.passed === false ? C.danger : s.passed ? C.success : C.primary} height={6} /></View>
+            <T v="caption" color={C.faint} style={{ marginTop: 3 }}>Pass mark {s.pass}{s.passed === null ? '' : s.passed ? ' · Passed' : ' · Failed'}</T>
+          </View>
+        ))}
       </Card>
       {can('print.documents') ? <Row><Button block icon="share-outline" label="Share PDF" onPress={() => act(() => sharePdf(html(), `${c.studentName}-${c.examName}.pdf`))} /><Button block variant="soft" icon="print" label="Print" onPress={() => act(() => printDoc(html()))} /></Row> : null}
+      <View style={{ height: 1, backgroundColor: tone, opacity: 0 }} />
     </Screen>
   );
-}
-function View2({ c }: { c: ReportCardData }) {
-  return <Row gap={8}><Badge tone="lavender" label={`Grade ${c.grade}`} />{c.complete ? <Badge status={c.passed ? 'paid' : 'failed'} label={c.passed ? 'PASS' : 'FAIL'} /> : <Badge status="pending" label="Incomplete" />}</Row>;
 }
