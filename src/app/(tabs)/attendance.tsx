@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useApp } from '../../ctx/AppContext';
@@ -18,6 +18,7 @@ let lastUnit = ''; // remembered while the app is open: marking a register again
 export default function Attendance() {
   const { config, terms } = useApp();
   const { act, busy } = useAction();
+  const showIcons = useWindowDimensions().width >= 380; // narrow phones: labels only, so the four buttons never clip
   const [unit, setUnit] = useState(lastUnit);
   const [date, setDate] = useState(todayStr());
   const [units] = useLoad(() => AcademicsRepo.enrollableUnits(), []);
@@ -74,7 +75,7 @@ export default function Attendance() {
                       const on = marks[r.student_id] === k; const tn = TONES[TONE[k]];
                       return (
                         <Pressy key={k} onPress={() => set(r.student_id, k)} scale={0.92} style={{ flex: 1, minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? tn.fg : tn.bg, flexDirection: 'row', gap: 4 }}>
-                          <Ionicons name={ICON[k] as any} size={16} color={on ? '#fff' : tn.fg} /><T bold size={12} color={on ? '#fff' : tn.fg}>{k === 'LV' ? 'Leave' : ATT_LABEL[k]}</T>
+                          {showIcons ? <Ionicons name={ICON[k] as any} size={16} color={on ? '#fff' : tn.fg} /> : null}<T bold size={12} color={on ? '#fff' : tn.fg} numberOfLines={1} fit>{k === 'LV' ? 'Leave' : ATT_LABEL[k]}</T>
                         </Pressy>
                       );
                     })}
