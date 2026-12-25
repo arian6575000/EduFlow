@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useApp } from '../ctx/AppContext';
-import { C, elevation, fontFamily, GRAD, MIN_TOUCH, RADIUS, radius, shadow, shadowSm, shadowStrong, space, STATUS_COLORS, TONES, Tone, type, TypeKey } from '../lib/theme';
+import { C, elevation, fontFamily, GRAD, MAX_CONTENT, MIN_TOUCH, RADIUS, radius, shadow, shadowSm, shadowStrong, space, STATUS_COLORS, TONES, Tone, type, TypeKey } from '../lib/theme';
 import { haptic } from '../lib/haptics';
 import { fmtDate } from '../lib/dates';
 import { initials } from '../lib/format';
@@ -108,22 +108,22 @@ export function Screen({ title, subtitle, back, right, children, scroll = true, 
   const [refreshing, setRefreshing] = useState(false);
   const pb = tab ? Math.max(padBottom, 130) : padBottom;
   const body = scroll ? (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 6, paddingBottom: pb }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}
+    <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 4, paddingBottom: pb, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await onRefresh(); setRefreshing(false); }} tintColor={C.primary} colors={[C.primary]} /> : undefined}>
       {children}
     </ScrollView>
-  ) : <View style={{ flex: 1, padding: 16, paddingTop: 6 }}>{children}</View>;
+  ) : <View style={{ flex: 1, padding: 16, paddingTop: 4, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }}>{children}</View>;
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Backdrop />
       <SafeAreaView edges={edges} style={{ flex: 1 }}>
         {(title || back || header) && (
-          <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 }}>
-            <Row gap={12} style={{ minHeight: 48 }}>
+          <View style={{ paddingHorizontal: 16, paddingTop: 2, paddingBottom: 6, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }}>
+            <Row gap={12} style={{ minHeight: 46 }}>
               {back ? <IconButton icon="arrow-back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
               <View style={{ flex: 1 }}>
-                {subtitle ? <Muted style={{ fontWeight: '600' }} numberOfLines={1}>{subtitle}</Muted> : null}
-                <T v={back ? 'title' : 'display'} numberOfLines={back ? 1 : 2}>{title}</T>
+                {subtitle ? <T v="caption" color={C.faint} numberOfLines={1}>{subtitle}</T> : null}
+                <T size={back ? 21 : 26} bold numberOfLines={1} style={{ letterSpacing: -0.5, lineHeight: back ? 27 : 32 }}>{title}</T>
               </View>
               {right}
             </Row>
